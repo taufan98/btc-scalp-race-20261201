@@ -143,8 +143,10 @@ class Bot:
         cost = held[1] if held else 0
         cur = self.value(qty, close) if qty else 0
 
-        # Regime base from the EMA (only once it exists).
-        if len(self.closes) >= EMA_LEN and self.ema is not None:
+        # Regime base from the EMA (only once it exists: the EMA is seeded
+        # with the first close, and it takes EMA_LEN bars to mean anything;
+        # the offline tuning activates it on the 61st bar, so do the same).
+        if len(self.closes) > EMA_LEN and self.ema is not None:
             if close > self.ema:
                 self.base = BULL_W
             elif close < self.ema * (1.0 - BEAR_BPS / 10000.0):
